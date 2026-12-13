@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+:root {
+  /* Modo Desenvolvedor: Deep Navy + Electric Light Blue */
+  --bg-primary: #050b18;
+  --bg-secondary: #0a1628;
+  --bg-surface: rgba(10, 22, 40, 0.84);
+  --bg-surface-hover: rgba(15, 34, 62, 0.94);
+  --bg-header: rgba(5, 11, 24, 0.92);
+  --border-subtle: rgba(56, 189, 248, 0.18);
+  --border-strong: rgba(56, 189, 248, 0.48);
+  --accent-primary: #38bdf8;
+  --accent-secondary: #0ea5e9;
+  --accent-soft: rgba(14, 165, 233, 0.12);
+  --accent-glow: rgba(56, 189, 248, 0.28);
+  --text-main: #f0f9ff;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --text-on-accent: #041024;
+  --grid-line: rgba(56, 189, 248, 0.055);
+}
+
+.mode-cyber {
+  /* Modo Cibersegurança: Pitch Black + Metallic Silver/Gray */
+  --bg-primary: #050505;
+  --bg-secondary: #0d0d0f;
+  --bg-surface: rgba(18, 18, 21, 0.88);
+  --bg-surface-hover: rgba(28, 28, 32, 0.96);
+  --bg-header: rgba(5, 5, 6, 0.94);
+  --border-subtle: rgba(161, 161, 170, 0.2);
+  --border-strong: rgba(228, 228, 231, 0.5);
+  --accent-primary: #e4e4e7;
+  --accent-secondary: #a1a1aa;
+  --accent-soft: rgba(161, 161, 170, 0.12);
+  --accent-glow: rgba(228, 228, 231, 0.18);
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+  --text-on-accent: #050505;
+  --grid-line: rgba(255, 255, 255, 0.04);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+}
+
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  letter-spacing: 0.01em;
+  overflow-x: hidden;
+  transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+}
+
+.font-display {
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Architectural Grid Overlay */
+.tech-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 55% 32%, black 28%, transparent 88%);
+  -webkit-mask-image: radial-gradient(circle at 55% 32%, black 28%, transparent 88%);
+}
+
+/* Subtle scanline texture only in Cyber Mode */
+.cyber-scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  transition: opacity 0.5s ease;
+}
+
+.mode-cyber .cyber-scanlines {
+  opacity: 1;
+}
+
+/* Surface Cards with 3D Tilt & Dynamic Glare (no backdrop-filter over WebGL) */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  box-shadow: 0 20px 44px -16px var(--accent-glow);
+}
+
+.card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 280px at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--accent-glow),
+    transparent 76%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.surface-card:hover .card-glare {
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .surface-card {
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .surface-card:hover {
+    transform: none !important;
+  }
+}

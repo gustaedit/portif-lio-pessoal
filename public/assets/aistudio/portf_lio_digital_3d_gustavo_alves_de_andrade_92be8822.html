@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gustavo Alves de Andrade | Engenheiro de Software & Cibersegurança</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Default: SOFTWARE ENGINEERING MODE (Deep Navy + Electric Light Blue) */
+      --bg-primary: #050B18;
+      --bg-secondary: #0A1628;
+      --bg-card: rgba(10, 22, 40, 0.68);
+      --bg-card-hover: rgba(15, 34, 62, 0.85);
+      --border-subtle: rgba(56, 189, 248, 0.22);
+      --border-strong: rgba(56, 189, 248, 0.55);
+      --accent-primary: #38BDF8;
+      --accent-secondary: #0EA5E9;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --text-main: #F0F9FF;
+      --text-muted: #94A3B8;
+      --badge-bg: rgba(14, 165, 233, 0.14);
+      --badge-text: #7DD3FC;
+      --grid-line: rgba(56, 189, 248, 0.06);
+    }
+
+    body.mode-cyber {
+      /* CYBERSECURITY & INFRA MODE (Pitch Black + Metallic Gray & Silver) */
+      --bg-primary: #050505;
+      --bg-secondary: #0D0D0D;
+      --bg-card: rgba(18, 18, 20, 0.76);
+      --bg-card-hover: rgba(28, 28, 32, 0.92);
+      --border-subtle: rgba(161, 161, 170, 0.24);
+      --border-strong: rgba(228, 228, 231, 0.55);
+      --accent-primary: #E4E4E7;
+      --accent-secondary: #A1A1AA;
+      --accent-glow: rgba(228, 228, 231, 0.22);
+      --text-main: #FAFAFA;
+      --text-muted: #A1A1AA;
+      --badge-bg: rgba(113, 113, 122, 0.22);
+      --badge-text: #D4D4D8;
+      --grid-line: rgba(255, 255, 255, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      transition: background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.5s ease;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fixed 3D Canvas Backdrop */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle Tech Grid Overlay */
+    .cyber-grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
+      transition: background-image 0.6s ease;
+    }
+
+    /* Scanline effect active in Cyber Mode */
+    .scanline {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      transition: opacity 0.6s ease;
+    }
+    body.mode-cyber .scanline {
+      opacity: 1;
+    }
+
+    /* Glassmorphism Cards with 3D Tilt & Dynamic Glare */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.55);
+      transition:
+        background 0.4s ease,
+        border-color 0.4s ease,
+        box-shadow 0.4s ease,
+        transform 0.15s ease-out;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .glass-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 45px -12px var(--accent-glow);
+    }
+
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 260px at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--accent-glow),
+        transparent 80%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .glass-card:hover .card-glare {
+      opacity: 0.7;
+    }
+
+    .accent-text {
+      color: var(--accent-primary);
+      transition: color 0.5s ease;
+    }
+
+    .accent-glow-text {
+      color: var(--accent-primary);
+      text-shadow: 0 0 24px var(--accent-glow);
+      transition: color 0.5s ease, text-shadow 0.5s ease;
+    }
+
+    .tech-badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.4s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #050B18;
+      font-weight: 700;
+      box-shadow: 0 0 24px var(--accent-glow);
+      transition: all 0.35s ease;
+    }
+    body.mode-cyber .btn-primary {
+      color: #050505;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      transition: all 0.35s ease;
+    }
+    .btn-outline:hover {
+      background: var(--badge-bg);
+      transform: translateY(-2px);
+    }
+
+    /* Mode Switcher Pill */
+    .mode-switch-container {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(12px);
+    }
+
+    .mode-btn {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-btn.active-dev {
+      background: linear-gradient(135deg, #0EA5E9, #38BDF8);
+      color: #041024;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+    }
+
+    .mode-btn.active-cyber {
+      background: linear-gradient(135deg, #52525B, #E4E4E7);
+      color: #050505;
+      box-shadow: 0 0 20px rgba(228, 228, 231, 0.35);
+    }
+
+    /* Timeline vertical line */
+    .timeline-line {
+      background: linear-gradient(to bottom, var(--accent-primary), transparent);
+    }
+
+    /* Smooth Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      border: 1px solid var(--accent-primary);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400 selection:text-slate-950">
+
+  <!-- Interactive 3D Background Canvas -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="cyber-grid-overlay"></div>
+  <div class="scanline"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-black/40 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#inicio" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center font-mono-tech font-bold text-sm border transition-all duration-500"
+             style="border-color: var(--accent-primary); background: var(--badge-bg); color: var(--accent-primary);">
+          GA
+        </div>
+        <div class="hidden sm:block">
+          <div class="text-sm font-bold tracking-tight leading-none">Gustavo Alves</div>
+          <div id="nav-subtitle" class="text-[11px] font-mono-tech opacity-75 mt-1 accent-text">SOFTWARE ENGINEER</div>
+        </div>
+      </a>
+
+      <!-- Navigation Links (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium" style="color: var(--text-muted);">
+        <a href="#sobre" class="hover:text-white transition-colors">Perfil</a>
+        <a href="#experiencia" class="hover:text-white transition-colors">Experiência &amp; Formação</a>
+        <a href="#projetos" class="hover:text-white transition-colors">Projetos Reais</a>
+        <a href="#stack" class="hover:text-white transition-colors">Stack Técnica</a>
+        <a href="#contato" class="hover:text-white transition-colors">Contato</a>
+      </nav>
+
+      <!-- Dual-Theme Mode Switcher -->
+      <div class="mode-switch-container p-1 rounded-full flex items-center gap-1" role="group" aria-label="Alternar modo visual do portfólio">
+        <button
+          id="btn-mode-dev"
+          onclick="setPortfolioMode('dev')"
+          class="mode-btn active-dev px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span>Desenvolvedor</span>
+        </button>
+        <button
+          id="btn-mode-cyber"
+          onclick="setPortfolioMode('cyber')"
+          class="mode-btn text-zinc-300 hover:text-white px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>Cibersegurança</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 pt-28 sm:pt-36 pb-20">
+
+    <!-- 1. HERO SECTION -->
+    <section id="inicio" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[78vh] flex flex-col justify-center">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Status Pill -->
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-mono-tech tech-badge">
+            <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent-primary);"></span>
+            <span id="hero-status-text">MODO ENGENHARIA DE SOFTWARE // FULL-STACK &amp; CLOUD</span>
+          </div>
+
+          <!-- Name & Headline -->
+          <div class="space-y-3">
+            <p class="text-sm sm:text-base font-mono-tech uppercase tracking-widest" style="color: var(--text-muted);">
+              Salvador, Bahia, Brasil • Experiência Internacional em Coimbra (PT)
+            </p>
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08]">
+              Gustavo Alves <br class="hidden sm:inline" />
+              <span class="accent-glow-text">de Andrade</span>
+            </h1>
+            <h2 id="hero-role" class="text-lg sm:text-2xl font-semibold pt-1" style="color: var(--text-main);">
+              Engenheiro de Software Full-Stack &amp; Especialista em Cibersegurança
+            </h2>
+          </div>
+
+          <!-- Dynamic Professional Summary -->
+          <p id="hero-summary" class="text-base sm:text-lg leading-relaxed max-w-3xl" style="color: var(--text-muted);">
+            Engenheiro de Software em formação (UCSal) com intercâmbio acadêmico internacional em Engenharia Informática na Universidade de Coimbra (Portugal). Especialista em desenvolvimento Full-Stack (Next.js, React, TypeScript, Python), automação, bancos de dados e soluções digitais de alta performance, unindo engenharia de software moderna a práticas sólidas de DevOps e segurança da informação.
+          </p>
+
+          <!-- Primary CTAs -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="#projetos" class="btn-primary px-6 py-3.5 rounded-xl text-sm flex items-center gap-2">
+              <span>Explorar Projetos Reais</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/gustavo-alves-tech/" target="_blank" rel="noopener noreferrer" class="btn-outline px-5 py-3.5 rounded-xl text-sm font-semibold flex items-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+            <a href="https://wa.me/557181841947" target="_blank" rel="noopener noreferrer" class="btn-outline px-5 py-3.5 rounded-xl text-sm font-semibold flex items-center gap-2">
+              <span>+55 71 8184-1947</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Telemetry Card -->
+        <div class="lg:col-span-4">
+          <div class="glass-card tilt-card rounded-2xl p-6 space-y-5">
+            <div class="card-glare"></div>
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+              <span class="font-mono-tech text-xs uppercase tracking-wider accent-text" id="telemetry-title">TELEMETRIA DE CARREIRA</span>
+              <span class="font-mono-tech text-xs opacity-60">v2026.2</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5">
+              <div class="p-3.5 rounded-xl bg-black/30 border border-white/5">
+                <div class="text-2xl font-extrabold accent-text">+200</div>
+                <div class="text-xs mt-1" style="color: var(--text-muted);">Usuários ativos em &lt;3 dias no Selva Questões</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/30 border border-white/5">
+                <div class="text-2xl font-extrabold accent-text">1 Ano</div>
+                <div class="text-xs mt-1" style="color: var(--text-muted);">Cibersegurança &amp; Pentest no TRT</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/30 border border-white/5">
+                <div class="text-2xl font-extrabold accent-text">6+</div>
+                <div class="text-xs mt-1" style="color: var(--text-muted);">Aplicações Web &amp; SaaS em produção</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/30 border border-white/5">
+                <div class="text-2xl font-extrabold accent-text">PT / BR</div>
+                <div class="text-xs mt-1" style="color: var(--text-muted);">Intercâmbio Univ. de Coimbra + Inglês B2+</div>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <div class="text-xs font-mono-tech mb-2 opacity-75">DICA INTERATIVA:</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+                Mova o cursor para interagir com a malha 3D em tempo real ou alterne no topo entre <strong class="text-white">Desenvolvedor</strong> (Azul) e <strong class="text-white">Cibersegurança</strong> (Preto/Cinza).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RESUMO PROFISSIONAL DUAL-PERSPECTIVE -->
+    <section id="sobre" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 reveal">
+      <div class="glass-card rounded-3xl p-7 sm:p-10">
+        <div class="card-glare"></div>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6 mb-6">
+          <div>
+            <span class="font-mono-tech text-xs uppercase tracking-widest accent-text">01 // SÍNTESE PROFISSIONAL</span>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Visão Integrada: Engenharia &amp; Defesa</h2>
+          </div>
+          <span id="profile-badge" class="tech-badge px-3.5 py-1.5 rounded-lg text-xs font-mono-tech self-start md:self-auto">
+            FOCO ATIVO: ENGENHARIA FULL-STACK
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="space-y-3">
+            <h3 class="text-lg font-bold flex items-center gap-2 accent-text">
+              <span>⚡ Arquitetura &amp; Desenvolvimento de Soluções</span>
+            </h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-muted);">
+              Experiência completa no ciclo de vida de produtos digitais: desde a modelagem de bancos de dados relacionais (PostgreSQL/Supabase) e automação de pipelines de dados em Python até interfaces responsivas de alta conversão em Next.js, React e TypeScript. Vivência prática em desenvolvimento web e jogos educacionais 3D/VR em Go na Mobtex.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <h3 class="text-lg font-bold flex items-center gap-2 accent-text">
+              <span>🛡️ Segurança Ofensiva, AppSec &amp; Infraestrutura</span>
+            </h3>
+            <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-muted);">
+              Atuação de 1 ano no Tribunal Regional do Trabalho (TRT) executando testes de intrusão baseados no OWASP Top 10 (SQL Injection, Brute Force com Hydra e phishing), além de liderar a capacitação técnica que expandiu o núcleo de pentesting de 1 para 5 profissionais. Atualmente aprofundando conhecimentos em Gestão de Infraestrutura de TI e DevOps &amp; Agile Culture pela FIAP.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EXPERIÊNCIA PROFISSIONAL & FORMAÇÃO (TIMELINE INTERATIVA) -->
+    <section id="experiencia" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 reveal">
+      <div class="mb-10">
+        <span class="font-mono-tech text-xs uppercase tracking-widest accent-text">02 // TRAJETÓRIA &amp; CREDENCIAIS</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-1">Experiência Profissional &amp; Formação</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Left Column: Work Experience Timeline -->
+        <div class="lg:col-span-7 space-y-6 relative">
+          <div class="hidden sm:block absolute left-4 top-4 bottom-4 w-0.5 timeline-line"></div>
+
+          <!-- Experience 1: Alves Web Studio / Independent -->
+          <div id="exp-card-studio" class="glass-card tilt-card rounded-2xl p-6 sm:ml-10 transition-all duration-500">
+            <div class="card-glare"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="tech-badge px-2.5 py-1 rounded text-xs font-mono-tech">2025 – Presente</span>
+              <span class="text-xs font-mono-tech opacity-70">Full-Stack • SaaS • Automação</span>
+            </div>
+            <h3 class="text-xl font-bold">Fundador &amp; Desenvolvedor Full-Stack — Alves Web Studio</h3>
+            <p class="text-sm mt-2.5 leading-relaxed" style="color: var(--text-muted);">
+              Arquitetura e entrega de plataformas SaaS, sistemas de pagamento integrados (Mercado Pago), portfólios de alta performance e pipelines de extração/automação de dados em Python (Playwright, Selenium, BeautifulSoup). Destaque para o <strong>Projeto Selva Questões</strong>, que atingiu +200 usuários ativos em menos de 3 dias de lançamento.
+            </p>
+          </div>
+
+          <!-- Experience 2: TRT Cybersecurity -->
+          <div id="exp-card-trt" class="glass-card tilt-card rounded-2xl p-6 sm:ml-10 transition-all duration-500">
+            <div class="card-glare"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="tech-badge px-2.5 py-1 rounded text-xs font-mono-tech">2024/2025 (1 ano)</span>
+              <span class="text-xs font-mono-tech opacity-70">Pentesting • OWASP Top 10 • Setor Público</span>
+            </div>
+            <h3 class="text-xl font-bold">Cibersegurança — Tribunal Regional do Trabalho (TRT)</h3>
+            <p class="text-sm mt-2.5 leading-relaxed" style="color: var(--text-muted);">
+              Execução de testes de penetração (pentesting) baseados no framework OWASP Top 10 em aplicações governamentais, identificando vulnerabilidades críticas como SQL Injection, falhas de força bruta (Hydra) e vetores de phishing. Iniciativa pioneira na implantação da rotina de pentesting na equipe de segurança (12 pessoas), treinando colegas seniores e expandindo o núcleo técnico de 1 para 5 integrantes.
+            </p>
+          </div>
+
+          <!-- Experience 3: Mobtex -->
+          <div id="exp-card-mobtex" class="glass-card tilt-card rounded-2xl p-6 sm:ml-10 transition-all duration-500">
+            <div class="card-glare"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="tech-badge px-2.5 py-1 rounded text-xs font-mono-tech">2023/2024 (1 ano)</span>
+              <span class="text-xs font-mono-tech opacity-70">Web Dev • Go • 3D VR</span>
+            </div>
+            <h3 class="text-xl font-bold">Desenvolvimento Web &amp; VR — Mobtex</h3>
+            <p class="text-sm mt-2.5 leading-relaxed" style="color: var(--text-muted);">
+              Desenvolvimento e manutenção de aplicações web utilizando JavaScript, PHP e Java em ambiente ágil, além da participação ativa na construção de jogos educacionais em Realidade Virtual (3D/VR) desenvolvidos em Go para instituições de ensino.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Education, FIAP & Events -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="glass-card rounded-2xl p-6 space-y-5">
+            <div class="card-glare"></div>
+            <h3 class="text-lg font-bold border-b border-white/10 pb-3 flex items-center gap-2">
+              <span class="accent-text">🎓</span> Formação Acadêmica &amp; Certificações
+            </h3>
+
+            <div class="space-y-4">
+              <div class="border-l-2 pl-4" style="border-color: var(--accent-primary);">
+                <div class="text-xs font-mono-tech accent-text">Conclusão Prevista: 2026</div>
+                <div class="font-bold text-base">Bacharelado em Engenharia de Software</div>
+                <div class="text-sm" style="color: var(--text-muted);">Universidade Católica do Salvador (UCSal)</div>
+              </div>
+
+              <div class="border-l-2 pl-4" style="border-color: var(--accent-primary);">
+                <div class="text-xs font-mono-tech accent-text">Intercâmbio Internacional (2025/2026)</div>
+                <div class="font-bold text-base">Engenharia Informática &amp; Cibersegurança</div>
+                <div class="text-sm" style="color: var(--text-muted);">Universidade de Coimbra — Coimbra, Portugal</div>
+              </div>
+
+              <div class="border-l-2 pl-4" style="border-color: var(--accent-secondary);">
+                <div class="text-xs font-mono-tech accent-text">FIAP • Especialização Técnica</div>
+                <div class="font-bold text-sm">DevOps &amp; Agile Culture</div>
+                <div class="font-bold text-sm mt-1">Gestão de Infraestrutura de TI</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 space-y-4">
+            <div class="card-glare"></div>
+            <h3 class="text-lg font-bold border-b border-white/10 pb-3 flex items-center gap-2">
+              <span class="accent-text">🌐</span> Hackathons &amp; Eventos Tech
+            </h3>
+            <ul class="space-y-3 text-sm" style="color: var(--text-muted);">
+              <li>
+                <strong class="text-white">Shift Appens (Coimbra, Portugal):</strong> Hackathon de 48h focado na construção de soluções de software e segurança do zero sob alta pressão.
+              </li>
+              <li>
+                <strong class="text-white">UpToData (Portugal):</strong> Evento de tecnologia e dados com destaque em networking corporativo junto a empresas europeias.
+              </li>
+              <li>
+                <strong class="text-white">Bahia Tech Experience (Salvador, BA):</strong> Painéis sobre cibersegurança corporativa, IA aplicada a negócios e escala de startups.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PORTFÓLIO DE PROJETOS REAIS (3D TILT CARDS) -->
+    <section id="projetos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono-tech text-xs uppercase tracking-widest accent-text">03 // PRODUÇÃO &amp; CASES REAIS</span>
+          <h2 class="text-3xl sm:text-4xl font-bold mt-1">Portfólio de Sites &amp; Plataformas</h2>
+        </div>
+
+        <!-- Category Filter Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterProjects('all')" class="filter-btn active-filter tech-badge px-3.5 py-1.5 rounded-lg text-xs font-mono-tech cursor-pointer">
+            Todos (6)
+          </button>
+          <button onclick="filterProjects('saas')" class="filter-btn tech-badge px-3.5 py-1.5 rounded-lg text-xs font-mono-tech opacity-75 hover:opacity-100 cursor-pointer">
+            SaaS &amp; Produtividade
+          </button>
+          <button onclick="filterProjects('web')" class="filter-btn tech-badge px-3.5 py-1.5 rounded-lg text-xs font-mono-tech opacity-75 hover:opacity-100 cursor-pointer">
+            Portfólios &amp; Negócios
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Real Projects Grid -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Project 1: Projeto Selva Questões -->
+        <article data-category="saas" class="project-card glass-card tilt-card rounded-2xl p-6 flex flex-col justify-between">
+          <div class="card-glare"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="tech-badge px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold">SaaS • +200 Usuários em 3 Dias</span>
+              <a href="https://kim-questoes-lancamento.netlify.app" target="_blank" rel="noopener noreferrer" aria-label="Abrir Projeto Selva Questões" class="p-2 rounded-lg hover:bg-white/10 transition-colors accent-text">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Projeto Selva Questões</h3>
+            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">
+              Plataforma SaaS de preparação para concursos militares e policiais. Alcançou mais de 200 usuários ativos em menos de 3 dias de lançamento, com banco de +2.000 questões extraídas via pipelines Python e checkout integrado com Mercado Pago.
+            </p>
+          </div>
+          <div class="space-y-4 pt-3 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Next.js</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">TypeScript</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Supabase</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Python</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Mercado Pago</span>
+            </div>
+            <a href="https://kim-questoes-lancamento.netlify.app" target="_blank" rel="noopener noreferrer" class="w-full btn-outline py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Acessar Plataforma</span>
+              <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 2: Frequency -->
+        <article data-category="saas" class="project-card glass-card tilt-card rounded-2xl p-6 flex flex-col justify-between">
+          <div class="card-glare"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="tech-badge px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold">Web App • Produtividade</span>
+              <a href="https://frequencyt.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Frequency Habit Tracker" class="p-2 rounded-lg hover:bg-white/10 transition-colors accent-text">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Frequency — Habit &amp; Study Tracker</h3>
+            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">
+              Aplicação web minimalista e gamificada de rastreamento de hábitos e cronômetro de estudos inspirada nos gráficos de contribuição do GitHub, sistema de streaks e organização estilo Notion.
+            </p>
+          </div>
+          <div class="space-y-4 pt-3 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">React</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">TypeScript</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Tailwind CSS</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Gamificação</span>
+            </div>
+            <a href="https://frequencyt.netlify.app/" target="_blank" rel="noopener noreferrer" class="w-full btn-outline py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Acessar Aplicação</span>
+              <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 3: Ler Rápido -->
+        <article data-category="saas" class="project-card glass-card tilt-card rounded-2xl p-6 flex flex-col justify-between">
+          <div class="card-glare"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="tech-badge px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold">Ferramenta Web • PDF</span>
+              <a href="https://lerrapido.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Ler Rápido PDF" class="p-2 rounded-lg hover:bg-white/10 transition-colors accent-text">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Ler Rápido — Leitor Inteligente de PDF</h3>
+            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">
+              Ferramenta web focada em leitura dinâmica e produtividade, projetada para extração, visualização limpa e processamento ágil de documentos PDF diretamente no navegador.
+            </p>
+          </div>
+          <div class="space-y-4 pt-3 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">JavaScript</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">PDF Processing</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">UX Minimalista</span>
+            </div>
+            <a href="https://lerrapido.netlify.app/" target="_blank" rel="noopener noreferrer" class="w-full btn-outline py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Abrir Leitor</span>
+              <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 4: Rui Rezende Fotografia -->
+        <article data-category="web" class="project-card glass-card tilt-card rounded-2xl p-6 flex flex-col justify-between">
+          <div class="card-glare"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="tech-badge px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold">Portfólio &amp; Acervo Digital</span>
+              <a href="https://decorateste10.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Site Rui Fotógrafo" class="p-2 rounded-lg hover:bg-white/10 transition-colors accent-text">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Rui Rezende Fotografia</h3>
+            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">
+              Portfólio fotográfico profissional de alta performance e sistema de acervo digital desenvolvido sob medida para exibição de obras visuais com carregamento otimizado e galeria imersiva.
+            </p>
+          </div>
+          <div class="space-y-4 pt-3 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Frontend</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Performance Web</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Design Responsivo</span>
+            </div>
+            <a href="https://decorateste10.netlify.app/" target="_blank" rel="noopener noreferrer" class="w-full btn-outline py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Visitar Site</span>
+              <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 5: Team Ramos Personal -->
+        <article data-category="web" class="project-card glass-card tilt-card rounded-2xl p-6 flex flex-col justify-between">
+          <div class="card-glare"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="tech-badge px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold">Consultoria Fitness &amp; Conversão</span>
+              <a href="https://ramosteste.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Site Ramos Personal" class="p-2 rounded-lg hover:bg-white/10 transition-colors accent-text">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Team Ramos Personal</h3>
+            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">
+              Plataforma web de consultoria fitness e treinamento personalizado com foco em conversão de alunos, apresentação estratégica de planos e identidade visual esportiva de alto impacto.
+            </p>
+          </div>
+          <div class="space-y-4 pt-3 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Landing Page</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">UI/UX Esportivo</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">CRO</span>
+            </div>
+            <a href="https://ramosteste.netlify.app/" target="_blank" rel="noopener noreferrer" class="w-full btn-outline py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Visitar Site</span>
+              <span>→</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 6: Brisa Capricho -->
+        <article data-category="web" class="project-card glass-card tilt-card rounded-2xl p-6 flex flex-col justify-between">
+          <div class="card-glare"></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="tech-badge px-2.5 py-1 rounded-md text-[11px] font-mono-tech font-semibold">Vitrine Digital &amp; Marca</span>
+              <a href="https://brisacapricho.netlify.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Site Brisa Capricho" class="p-2 rounded-lg hover:bg-white/10 transition-colors accent-text">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
+            <h3 class="text-xl font-bold mb-2">Brisa Capricho</h3>
+            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">
+              Aplicação web comercial desenvolvida sob medida com foco em experiência fluida do usuário, vitrine digital atrativa, navegação intuitiva e fortalecimento de presença online.
+            </p>
+          </div>
+          <div class="space-y-4 pt-3 border-t border-white/10">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Web Design</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Vitrine Digital</span>
+              <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white/5">Mobile-First</span>
+            </div>
+            <a href="https://brisacapricho.netlify.app/" target="_blank" rel="noopener noreferrer" class="w-full btn-outline py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>Visitar Site</span>
+              <span>→</span>
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 5. STACK TECNOLÓGICA & COMPETÊNCIAS -->
+    <section id="stack" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 reveal">
+      <div class="mb-10">
+        <span class="font-mono-tech text-xs uppercase tracking-widest accent-text">04 // ARSENAL TÉCNICO</span>
+        <h2 class="text-3xl sm:text-4xl font-bold mt-1">Stack Tecnológica &amp; Competências</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Category 1: Desenvolvimento -->
+        <div class="glass-card tilt-card rounded-2xl p-6 space-y-4">
+          <div class="card-glare"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold accent-text">Desenvolvimento Full-Stack</h3>
+            <span class="font-mono-tech text-xs opacity-60">01</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+            Construção de aplicações web modernas, APIs escaláveis, automação de tarefas e sistemas interativos.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">TypeScript</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">JavaScript</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Python</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Go</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Java</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">PHP</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">React</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Next.js</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Node.js</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Tailwind CSS</span>
+          </div>
+        </div>
+
+        <!-- Category 2: Dados & Cloud/Infra -->
+        <div class="glass-card tilt-card rounded-2xl p-6 space-y-4">
+          <div class="card-glare"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold accent-text">Dados, Cloud &amp; Infraestrutura</h3>
+            <span class="font-mono-tech text-xs opacity-60">02</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+            Modelagem relacional, conteinerização, cultura ágil e infraestrutura como código.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">PostgreSQL</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Supabase</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Docker</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Linux</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Terraform (Estudo)</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">AWS / Azure</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">DevOps &amp; Agile (FIAP)</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Gestão de Infra (FIAP)</span>
+          </div>
+        </div>
+
+        <!-- Category 3: Cibersegurança -->
+        <div class="glass-card tilt-card rounded-2xl p-6 space-y-4">
+          <div class="card-glare"></div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold accent-text">Cibersegurança &amp; AppSec</h3>
+            <span class="font-mono-tech text-xs opacity-60">03</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+            Testes ofensivos, auditoria de vulnerabilidades web e fortalecimento de aplicações.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">OWASP Top 10</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Pentesting</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">SQL Injection</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Brute Force (Hydra)</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Kali Linux</span>
+            <span class="tech-badge px-2.5 py-1 rounded-md text-xs font-mono-tech">Análise de Vulnerabilidades</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONTATO & CTA -->
+    <section id="contato" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 reveal">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 text-center space-y-6">
+        <div class="card-glare"></div>
+        <span class="font-mono-tech text-xs uppercase tracking-widest accent-text">05 // CONECTAR &amp; COLABORAR</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold max-w-2xl mx-auto">
+          Pronto para construir soluções seguras e escaláveis?
+        </h2>
+        <p class="text-sm sm:text-base max-w-xl mx-auto" style="color: var(--text-muted);">
+          Disponível para oportunidades em Engenharia de Software, Desenvolvimento Full-Stack/Backend, Cibersegurança e Infraestrutura de TI no Brasil ou remoto internacional.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <a href="https://www.linkedin.com/in/gustavo-alves-tech/" target="_blank" rel="noopener noreferrer" class="btn-primary px-6 py-3.5 rounded-xl text-sm flex items-center gap-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+            </svg>
+            <span>Conectar no LinkedIn</span>
+          </a>
+
+          <a href="https://wa.me/557181841947" target="_blank" rel="noopener noreferrer" class="btn-outline px-6 py-3.5 rounded-xl text-sm font-semibold flex items-center gap-2">
+            <span>Chamar no WhatsApp</span>
+          </a>
+
+          <button onclick="copyPhone()" class="btn-outline px-5 py-3.5 rounded-xl text-sm font-mono-tech flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>+55 71 8184-1947</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-white/10 py-8 text-center text-xs font-mono-tech" style="color: var(--text-muted);">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>© 2026 Gustavo Alves de Andrade — Salvador, Bahia, Brasil</div>
+      <div id="footer-mode-label" class="accent-text">SYSTEM_MODE: SOFTWARE_ENGINEERING [BLUE_SPECTRUM]</div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full" style="background: var(--accent-primary);"></span>
+    <span id="toast-msg">Número copiado para a área de transferência!</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DUAL-THEME STATE & CONTENT CONTROLLER
+    // ==========================================
+    const modeContent = {
+      dev: {
+        navSubtitle: 'SOFTWARE ENGINEER',
+        statusText: 'MODO ENGENHARIA DE SOFTWARE // FULL-STACK & CLOUD',
+        role: 'Engenheiro de Software Full-Stack & Especialista em Cibersegurança',
+        summary: 'Engenheiro de Software em formação (UCSal) com intercâmbio acadêmico internacional em Engenharia Informática na Universidade de Coimbra (Portugal). Especialista em desenvolvimento Full-Stack (Next.js, React, TypeScript, Python), automação, bancos de dados e soluções digitais de alta performance, unindo engenharia de software moderna a práticas sólidas de DevOps e segurança da informação.',
+        profileBadge: 'FOCO ATIVO: ENGENHARIA FULL-STACK',
+        footerLabel: 'SYSTEM_MODE: SOFTWARE_ENGINEERING [BLUE_SPECTRUM]',
+        particleColor: 0x38bdf8,
+        lineColor: 0x0ea5e9,
+        wireframeColor: 0x7dd3fc
+      },
+      cyber: {
+        navSubtitle: 'CYBERSECURITY & INFRA',
+        statusText: 'MODO CIBERSEGURANÇA & INFRA // OWASP & DEVSECOPS',
+        role: 'Especialista em Cibersegurança, Pentesting & Infraestrutura de TI',
+        summary: 'Especialista em Cibersegurança e Infraestrutura com experiência prática no setor público (TRT), conduzindo testes de penetração baseados no OWASP Top 10, análise de vulnerabilidades e liderança técnica na formação de equipes de segurança. Em formação contínua em DevOps & Agile Culture e Gestão de Infraestrutura de TI pela FIAP.',
+        profileBadge: 'FOCO ATIVO: CIBERSEGURANÇA & INFRAESTRUTURA',
+        footerLabel: 'SYSTEM_MODE: CYBER_DEFENSE [STEALTH_MONOCHROME]',
+        particleColor: 0xe4e4e7,
+        lineColor: 0x71717a,
+        wireframeColor: 0xa1a1aa
+      }
+    };
+
+    let currentMode = 'dev';
+
+    function setPortfolioMode(mode) {
+      if (currentMode === mode) return;
+      currentMode = mode;
+
+      const body = document.body;
+      const btnDev = document.getElementById('btn-mode-dev');
+      const btnCyber = document.getElementById('btn-mode-cyber');
+
+      if (mode === 'cyber') {
+        body.classList.add('mode-cyber');
+        btnDev.classList.remove('active-dev');
+        btnDev.classList.add('text-zinc-300');
+        btnCyber.classList.remove('text-zinc-300');
+        btnCyber.classList.add('active-cyber');
+      } else {
+        body.classList.remove('mode-cyber');
+        btnCyber.classList.remove('active-cyber');
+        btnCyber.classList.add('text-zinc-300');
+        btnDev.classList.remove('text-zinc-300');
+        btnDev.classList.add('active-dev');
+      }
+
+      const data = modeContent[mode];
+      document.getElementById('nav-subtitle').textContent = data.navSubtitle;
+      document.getElementById('hero-status-text').textContent = data.statusText;
+      document.getElementById('hero-role').textContent = data.role;
+      document.getElementById('hero-summary').textContent = data.summary;
+      document.getElementById('profile-badge').textContent = data.profileBadge;
+      document.getElementById('footer-mode-label').textContent = data.footerLabel;
+
+      // Update Three.js 3D scene colors and geometry
+      if (window.updateThreeTheme) {
+        window.updateThreeTheme(data);
+      }
+    }
+
+    // ==========================================
+    // 2. PROJECT FILTERING & CLIPBOARD TOAST
+    // ==========================================
+    function filterProjects(category) {
+      const cards = document.querySelectorAll('.project-card');
+      const buttons = document.querySelectorAll('.filter-btn');
+
+      buttons.forEach(btn => {
+        btn.classList.remove('active-filter');
+        btn.classList.add('opacity-75');
+      });
+      event.currentTarget.classList.add('active-filter');
+      event.currentTarget.classList.remove('opacity-75');
+
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function copyPhone() {
+      const phone = '+55 71 8184-1947';
+      navigator.clipboard.writeText(phone).then(() => {
+        showToast('Telefone copiado: +55 71 8184-1947');
+      }).catch(() => {
+        showToast('Contato: +55 71 8184-1947');
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // ==========================================
+    // 3. 3D CARD TILT & DYNAMIC LIGHT GLARE
+    // ==========================================
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -4.5;
+        const rotateY = ((x - centerX) / centerX) * 4.5;
+
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    });
+
+    // ==========================================
+    // 4. SCROLL REVEAL OBSERVER
+    // ==========================================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ==========================================
+    // 5. THREE.JS INTERACTIVE 3D BACKGROUND
+    // ==========================================
+    window.onload = function () {
+      const canvas = document.getElementById('bg-canvas');
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(
+        60,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000
+      );
+      camera.position.z = 32;
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        alpha: true
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Particle Network Field
+      const particleCount = window.innerWidth < 768 ? 90 : 170;
+      const positions = new Float32Array(particleCount * 3);
+      const velocities = [];
+
+      for (let i = 0; i < particleCount; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 65;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 45;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 35;
+
+        velocities.push({
+          x: (Math.random() - 0.5) * 0.025,
+          y: (Math.random() - 0.5) * 0.025,
+          z: (Math.random() - 0.5) * 0.015
+        });
+      }
+
+      const particleGeometry = new THREE.BufferGeometry();
+      particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const particleMaterial = new THREE.PointsMaterial({
+        color: modeContent.dev.particleColor,
+        size: 0.35,
+        transparent: true,
+        opacity: 0.85
+      });
+
+      const particles = new THREE.Points(particleGeometry, particleMaterial);
+      scene.add(particles);
+
+      // Connecting Neural / Network Lines
+      const lineGeometry = new THREE.BufferGeometry();
+      const lineMaterial = new THREE.LineBasicMaterial({
+        color: modeContent.dev.lineColor,
+        transparent: true,
+        opacity: 0.22
+      });
+      const lineMesh = new THREE.LineSegments(lineGeometry, lineMaterial);
+      scene.add(lineMesh);
+
+      // Central 3D Wireframe Geometric Core (Dev: TorusKnot / Cyber: Icosahedron Shield)
+      const devGeo = new THREE.TorusKnotGeometry(7.5, 1.8, 96, 16);
+      const cyberGeo = new THREE.IcosahedronGeometry(9.5, 1);
+
+      const coreMaterial = new THREE.MeshBasicMaterial({
+        color: modeContent.dev.wireframeColor,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.14
+      });
+
+      const coreMesh = new THREE.Mesh(devGeo, coreMaterial);
+      coreMesh.position.set(14, 1, -8);
+      scene.add(coreMesh);
+
+      // Expose theme updater to DOM switcher
+      window.updateThreeTheme = function (themeData) {
+        particleMaterial.color.setHex(themeData.particleColor);
+        lineMaterial.color.setHex(themeData.lineColor);
+        coreMaterial.color.setHex(themeData.wireframeColor);
+
+        coreMesh.geometry.dispose();
+        coreMesh.geometry = currentMode === 'cyber' ? cyberGeo.clone() : devGeo.clone();
+      };
+
+      // Mouse & Scroll Parallax Tracking
+      let mouseX = 0;
+      let mouseY = 0;
+      let scrollY = window.scrollY;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener('scroll', () => {
+        scrollY = window.scrollY;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Animation Loop
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const posArray = particleGeometry.attributes.position.array;
+        const linePositions = [];
+
+        for (let i = 0; i < particleCount; i++) {
+          posArray[i * 3] += velocities[i].x;
+          posArray[i * 3 + 1] += velocities[i].y;
+          posArray[i * 3 + 2] += velocities[i].z;
+
+          if (Math.abs(posArray[i * 3]) > 34) velocities[i].x *= -1;
+          if (Math.abs(posArray[i * 3 + 1]) > 24) velocities[i].y *= -1;
+          if (Math.abs(posArray[i * 3 + 2]) > 18) velocities[i].z *= -1;
+
+          for (let j = i + 1; j < particleCount; j++) {
+            const dx = posArray[i * 3] - posArray[j * 3];
+            const dy = posArray[i * 3 + 1] - posArray[j * 3 + 1];
+            const dz = posArray[i * 3 + 2] - posArray[j * 3 + 2];
+            const distSq = dx * dx + dy * dy + dz * dz;
+
+            if (distSq < 68) {
+              linePositions.push(
+                posArray[i * 3], posArray[i * 3 + 1], posArray[i * 3 + 2],
+                posArray[j * 3], posArray[j * 3 + 1], posArray[j * 3 + 2]
+              );
+            }
+          }
+        }
+
+        particleGeometry.attributes.position.needsUpdate = true;
+        lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+
+        // Rotate central 3D wireframe core
+        coreMesh.rotation.x += 0.0022;
+        coreMesh.rotation.y += 0.0032;
+
+        // Smooth camera parallax from mouse & scroll
+        camera.position.x += (mouseX * 3.2 - camera.position.x) * 0.04;
+        camera.position.y += (-mouseY * 2.2 - scrollY * 0.004 - camera.position.y) * 0.04;
+        camera.lookAt(0, -scrollY * 0.004, 0);
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    };
+  </script>
+</body>
+</html>
